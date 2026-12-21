@@ -601,6 +601,8 @@ def place_bores(outline, mode='auto'):
     X, Y = np.meshgrid(gx, gy)
     pts = np.column_stack([X.ravel(), Y.ravel()])
     pts = pts[inside(outline, pts)]
+    if len(pts) == 0:
+        raise SystemExit('shape too thin for a bore anywhere. Make it larger with --size.')
     d = edge_distance(outline, pts)
     cen = np.array(G.poly_centroid(outline))
     if mode == 'auto':
