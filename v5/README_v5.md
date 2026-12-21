@@ -11,6 +11,7 @@ v5 adds new layouts and tools. Nothing earlier changes. Every v5 part takes the 
 | `v5_hex_plate_3p25.stl` | 254 holes on a 60° grid, 5 mm apart in three directions. For stars, hexagons, diamonds, chevrons, honeycomb. | 105 × 64 × 9.5 |
 | `v5_rosette_plate_3p25.stl` | Centre hole plus rings at 5, 10 … 30 mm radius (6, 12 … 36 holes). Holes line up on spokes every 60°. For flowers, mandalas, anything symmetrical. | Ø68 × 9.5 |
 | `v5_angle_blocks_and_wall_bars.stl` | Angle blocks with 30°, 45°, 60°, 90° and 120° tips (tip R 0.6), plus two each of straight wall bars on 2, 3 and 4 pins. | blocks 11–18 long, bars 11/16/21 × 6; all 6 high |
+| `v5_pins_3mm_x24.stl` | 24 printed 3 mm pins, 20 mm long, the same pins you printed and tested with v3 (copied unchanged). Print lying on their small flat. | 20 long |
 | `v5_svg_former_examples.stl` | Three formers made from drawings in `examples/`: star, paisley, cloud. | 30, 22, 22 |
 
 Print flat as they come, PLA, 0.2 mm layers, 3 walls, 15–20 % infill, no supports. A brim is not needed (the plates are large and flat). If you use one, keep it off the small tools.
