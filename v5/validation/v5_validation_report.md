@@ -86,3 +86,17 @@ All bore–outline walls ≥ 2.29 mm ✓. Same face-level bore–bore web 0.944 
   - 0 crossings (111,297 pairs);
   - area unreachable by a 1.2 mm disc: star 0, paisley 0.06 mm² (0.8 mm long, at the tail tip; was 0.34 mm²), cloud 0.
 - **0.94 mm bore-to-bore web at the faces:** left as is. It is only within the 0.3 mm chamfer at the top and bottom faces (inside the first and last layer), and the v3/v4 formers, which David has printed, have the same 5 mm bore spacing and chamfer.
+
+## Review follow-up (PR 2)
+
+- `selfx.py`: the coplanar-overlap test is now exact (each edge clipped against the coplanar triangle's three open half-planes, in 2D on the plane's dominant axes); it used to sample five points. Re-run on all four STLs: 0 crossings and 0 coplanar overlaps in each (hex 214,012 coplanar pairs, rosette 210,964, blocks 80,990, formers 39,800).
+- `slice.py`: section segments are now oriented by the triangle normal, so loops close however a triangle's vertices are listed.
+- `svg_former.py`:
+  - converts absolute lengths (mm, in, …) in attributes;
+  - rejects outlines that collapse to a line instead of hanging;
+  - scales the outline before simplifying it;
+  - builds all tip arcs from the unchanged outline;
+  - rejects heights of 0.8 mm or less;
+  - accepts non-ASCII file names.
+
+  The generated STLs are unchanged byte for byte.
