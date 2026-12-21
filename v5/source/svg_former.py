@@ -642,7 +642,7 @@ def former_from_svg(path, size=None, height=6.0, bores='auto', tip_radius=TIP_RA
         s = size / max(max(xs) - min(xs), max(ys) - min(ys))
         outline = [(x * s, y * s) for x, y in outline]
     def must(lp):
-        if len(lp) < 3:
+        if len(lp) < 3 or abs(area(lp)) < 1e-6:
             raise SystemExit('the outline is too small to make a former (under about 0.5 mm); '
                              'draw it larger or use --size')
         return lp
