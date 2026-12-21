@@ -51,16 +51,25 @@ def run(path,cell=1.0,eps=1e-9):
     nrm=np.cross(e1,e2); nrm/=np.linalg.norm(nrm,axis=1)[:,None]
     dist0=np.abs(np.einsum('ij,ij->i',a-t0,nrm)); dist1=np.abs(np.einsum('ij,ij->i',B[pe]-t0,nrm))
     cop=(~ok)&(dist0<1e-6)&(dist1<1e-6)
-    # coplanar overlap: sample points of the edge strictly inside the triangle (barycentric)
+    # coplanar overlap, exact: project to the plane's dominant axes and clip the edge
+    # against the triangle's three open half-planes (Cyrus-Beck); any clipped length > tol overlaps
     ci=np.where(cop)[0]; covl=0
-    for tt in (0.1,0.3,0.5,0.7,0.9):
-        P=a[ci]+tt*d[ci]-t0[ci]
-        E1=e1[ci];E2=e2[ci]
-        d00=np.einsum('ij,ij->i',E1,E1);d01=np.einsum('ij,ij->i',E1,E2);d11=np.einsum('ij,ij->i',E2,E2)
-        d20=np.einsum('ij,ij->i',P,E1);d21=np.einsum('ij,ij->i',P,E2)
-        den=d00*d11-d01*d01
-        bv=(d11*d20-d01*d21)/den; bw=(d00*d21-d01*d20)/den
-        covl+=int(((bv>1e-6)&(bw>1e-6)&(bv+bw<1-1e-6)).sum())
+    for k in ci:
+        ax=np.argsort(np.abs(nrm[k]))[:2]
+        tri2=T[pt[k]][:,ax]; p0=a[k][ax]; dd=d[k][ax]
+        if (tri2[1,0]-tri2[0,0])*(tri2[2,1]-tri2[0,1])-(tri2[1,1]-tri2[0,1])*(tri2[2,0]-tri2[0,0])<0:
+            tri2=tri2[::-1]
+        lo_,hi_=0.0,1.0
+        for m_ in range(3):
+            u0=tri2[m_]; u1=tri2[(m_+1)%3]; e=u1-u0; nin=np.array([-e[1],e[0]])/np.hypot(*e)
+            num=(p0-u0)@nin; den=dd@nin
+            if abs(den)<1e-15:
+                if num<=1e-7: lo_,hi_=1,0
+                continue
+            tt=(1e-7-num)/den
+            if den>0: lo_=max(lo_,tt)
+            else: hi_=min(hi_,tt)
+        if hi_-lo_>1e-6: covl+=1
     return n,int(hit.sum()),int(cop.sum()),covl,len(E)
 if __name__=='__main__':
     for f in sys.argv[1:]:

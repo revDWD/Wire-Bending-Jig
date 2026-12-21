@@ -257,7 +257,14 @@ def svg_loops(path):
         if tag in ('defs', 'clipPath', 'mask', 'symbol', 'metadata', 'title', 'desc', 'style', 'text'):
             return
         m = _mat_mul(m, parse_transform(el.get('transform')))
-        g = lambda k, dflt=0.0: float(_floats(el.get(k, str(dflt)))[0]) if _floats(el.get(k, str(dflt))) else dflt
+        def g(k, dflt=0.0):
+            """Attribute length in user units; absolute units (mm, in, ...) are converted."""
+            raw = el.get(k)
+            if raw is None or not _floats(raw):
+                return dflt
+            if re.search(r'(mm|cm|in|pt|pc|px)\s*$', raw):
+                return _length_mm(raw) * 96 / 25.4      # to user units (px); document scale applies later
+            return _floats(raw)[0]
         L = []
         if tag == 'path':
             L = path_loops(el.get('d', ''))
@@ -321,7 +328,11 @@ def clean_loop(poly, min_d=MIN_SPACING):
                 changed = True
                 continue
             out.append(b)
-        pts = out if len(out) >= 3 else pts
+        if len(out) < 3:
+            return []                                  # degenerate (all points on a line)
+        pts = out
+    if len(pts) < 3:
+        return []
     if area(pts) < 0:
         pts = pts[::-1]
     return pts
@@ -372,35 +383,55 @@ def round_tips(poly, r=TIP_RADIUS, max_angle=TIP_ANGLE):
         cuts.append((k, ang))
     if not cuts:
         return poly
-    out = list(poly)
-    for k, ang in sorted(cuts, reverse=True):          # from the end so indices stay valid
+    # Every arc is built from the unchanged outline. Each corner trims a stretch of
+    # +/- t along the outline (path positions); a corner whose stretch would overlap
+    # one already accepted is left sharp.
+    pos = [0.0]
+    for i in range(n):
+        p, q = poly[i], poly[(i + 1) % n]
+        pos.append(pos[-1] + math.hypot(q[0] - p[0], q[1] - p[1]))
+    L = pos[-1]
+
+    def at(sv):
+        sv %= L
+        i = max(0, min(n - 1, int(np.searchsorted(pos, sv, side='right')) - 1))
+        p, q = poly[i], poly[(i + 1) % n]
+        seg = pos[i + 1] - pos[i]
+        f = (sv - pos[i]) / seg if seg else 0.0
+        return (p[0] + f * (q[0] - p[0]), p[1] + f * (q[1] - p[1]))
+
+    def cdist(a, b):
+        d = abs(a - b) % L
+        return min(d, L - d)
+    accepted = []                                     # (k, t, arc points)
+    for k, ang in cuts:
         t = r / math.tan(ang / 2)                     # tangent length along each side
-        p1, n1 = _walk(out, k, -1, t)
-        p2, n2 = _walk(out, k, +1, t)
-        b = out[k]
+        if 2 * t >= L or any(cdist(pos[k], pos[k2]) < t + t2 + 1e-6 for k2, t2, _ in accepted):
+            continue
+        p1, p2, b = at(pos[k] - t), at(pos[k] + t), poly[k]
         u = (p1[0] - b[0], p1[1] - b[1]); v = (p2[0] - b[0], p2[1] - b[1])
         lu, lv = math.hypot(*u), math.hypot(*v)
         bis = (u[0] / lu + v[0] / lv, u[1] / lu + v[1] / lv)
         lb = math.hypot(*bis)
-        cdist = r / math.sin(ang / 2)
-        ctr = (b[0] + bis[0] / lb * cdist, b[1] + bis[1] / lb * cdist)
+        cd = r / math.sin(ang / 2)
+        ctr = (b[0] + bis[0] / lb * cd, b[1] + bis[1] / lb * cd)
         a1 = math.atan2(p1[1] - ctr[1], p1[0] - ctr[0])
         a2 = math.atan2(p2[1] - ctr[1], p2[0] - ctr[0])
         while a2 < a1:
             a2 += 2 * math.pi                         # CCW outline: arc runs CCW from p1 to p2
         m = max(4, int((a2 - a1) / math.radians(10)))
-        arc = [(ctr[0] + r * math.cos(a1 + (a2 - a1) * j / m), ctr[1] + r * math.sin(a1 + (a2 - a1) * j / m))
-               for j in range(m + 1)]
-        nn = len(out)
-        drop = {(k + d) % nn for d in range(-n1, n2 + 1)}
-        first = (k - n1) % nn
-        new = []
-        for i in range(nn):
-            if i == first:
-                new += arc
-            if i not in drop:
-                new.append(out[i])
-        out = new
+        accepted.append((k, t, [(ctr[0] + r * math.cos(a1 + (a2 - a1) * j / m),
+                                 ctr[1] + r * math.sin(a1 + (a2 - a1) * j / m)) for j in range(m + 1)]))
+    # walk the outline by path position: vertices inside a trimmed stretch are dropped,
+    # and each arc goes in where its stretch starts
+    events = []
+    for i in range(n):
+        if all(cdist(pos[i], pos[k]) > t + 1e-9 for k, t, _ in accepted):
+            events.append(((pos[i]) % L, 1, [poly[i]]))
+    for k, t, arc in accepted:
+        events.append(((pos[k] - t) % L, 0, arc))
+    events.sort(key=lambda e: (e[0], e[1]))
+    out = [p for _, _, pts in events for p in pts]
     if self_intersects(out):
         print('note: tips are too close together to round; outline left as drawn')
         return poly
@@ -535,6 +566,8 @@ def ear_clip(poly):
 def extrude_with_bores(outline, bores, T, bore_d=BORE, chamfer=BORE_CHAMFER, seg=BORE_SEG):
     """Solid of height T from CCW outline with through-bores (cx, cy) of diameter bore_d,
     chamfered top and bottom (same bore profile as G.build_plate)."""
+    if T <= 2 * chamfer + 0.2:
+        raise ValueError(f'height {T} mm is too low for the {chamfer} mm bore chamfers (need > {2 * chamfer + 0.2:.1f})')
     r = bore_d / 2
     rings = [G.circle_pts(cx, cy, r + chamfer, seg, True) for cx, cy in bores]
     poly = bridge_holes(outline, [ring[::-1] for ring in rings])
@@ -568,6 +601,8 @@ def place_bores(outline, mode='auto'):
     X, Y = np.meshgrid(gx, gy)
     pts = np.column_stack([X.ravel(), Y.ravel()])
     pts = pts[inside(outline, pts)]
+    if len(pts) == 0:
+        raise SystemExit('shape too thin for a bore anywhere. Make it larger with --size.')
     d = edge_distance(outline, pts)
     cen = np.array(G.poly_centroid(outline))
     if mode == 'auto':
@@ -595,19 +630,26 @@ def place_bores(outline, mode='auto'):
 
 # ================================================================ main entry
 def former_from_svg(path, size=None, height=6.0, bores='auto', tip_radius=TIP_RADIUS):
-    loops = [clean_loop(lp) for lp in svg_loops(path)]
-    loops = [lp for lp in loops if len(lp) >= 3 and abs(area(lp)) > 1e-9]
+    # choose and scale the raw outline first; simplify in finished millimetres afterwards
+    loops = [lp for lp in svg_loops(path) if len(lp) >= 3 and abs(area(lp)) > 0]
     if not loops:
         raise SystemExit('no closed outline found in ' + path)
     outline = max(loops, key=lambda lp: abs(area(lp)))
+    if area(outline) < 0:
+        outline = outline[::-1]
     if len(loops) > 1:
         print(f'note: {len(loops) - 1} smaller outline(s) ignored; the largest one is used')
     xs, ys = [p[0] for p in outline], [p[1] for p in outline]
     if size:
         s = size / max(max(xs) - min(xs), max(ys) - min(ys))
         outline = [(x * s, y * s) for x, y in outline]
-    outline = clean_loop(outline)
-    outline = clean_loop(round_tips(outline, tip_radius), 0.05)
+    def must(lp):
+        if len(lp) < 3 or abs(area(lp)) < 1e-6:
+            raise SystemExit('the outline is too small to make a former (under about 0.5 mm); '
+                             'draw it larger or use --size')
+        return lp
+    outline = must(clean_loop(outline))
+    outline = must(clean_loop(round_tips(outline, tip_radius), 0.05))
     if size:                       # rounding trims the tips: scale back to the asked size
         xs, ys = [p[0] for p in outline], [p[1] for p in outline]
         s = size / max(max(xs) - min(xs), max(ys) - min(ys))
@@ -646,9 +688,12 @@ def main():
     ap.add_argument('--tip-radius', type=float, default=TIP_RADIUS, help='round sharp tips (mm), 0 = off')
     ap.add_argument('-o', '--out', default=None)
     a = ap.parse_args()
+    if a.height <= 2 * BORE_CHAMFER + 0.2:
+        ap.error(f'--height must be more than {2 * BORE_CHAMFER + 0.2:.1f} mm')
     m, outline, b, clear = former_from_svg(a.svg, a.size, a.height, a.bores, a.tip_radius)
     out = a.out or os.path.splitext(a.svg)[0] + '_former.stl'
-    m.write_stl(out, 'wire jig shape former from ' + os.path.basename(a.svg))
+    label = os.path.basename(a.svg).encode('ascii', 'replace').decode('ascii')
+    m.write_stl(out, 'wire jig shape former from ' + label)
     lo, hi = m.bounds()
     c = G.check(m)
     print(f'wrote {out}')

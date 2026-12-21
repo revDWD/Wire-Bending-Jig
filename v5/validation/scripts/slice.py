@@ -12,6 +12,10 @@ def slice_loops(V,z):
             p,q=tri[i],tri[(i+1)%3]
             if a[i]!=a[(i+1)%3]:
                 t=(z-p[2])/(q[2]-p[2]); pts.append(p[:2]+t*(q[:2]-p[:2]))
+        # orient by the outward normal so loops run CCW round solid (independent of vertex order)
+        n=np.cross(tri[1]-tri[0],tri[2]-tri[0])
+        d=pts[1]-pts[0]
+        if d[0]*(-n[1])+d[1]*n[0]<0: pts=[pts[1],pts[0]]
         segs.append(pts)
     S=np.array(segs)  # n,2,2
     key=lambda p:(round(p[0]*1e6),round(p[1]*1e6))
