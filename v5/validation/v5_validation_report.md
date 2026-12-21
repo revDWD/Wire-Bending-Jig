@@ -84,7 +84,7 @@ All bore–outline walls ≥ 2.29 mm ✓. Same face-level bore–bore web 0.944 
 - **Sharp former tips:** `svg_former.py` now rounds outside corners sharper than 100° to R 0.5 (`--tip-radius`, 0 turns it off), then rescales to the requested size. The examples file was regenerated: star 30.00 × 28.19, paisley 19.82 × 22.00, cloud unchanged. Re-run with this folder's `mesh.py`, `selfx.py` and `formers.py`:
   - watertight, 3 shells, Euler −6, every shell has positive volume, 0 normal disagreements;
   - 0 crossings (111,297 pairs);
-  - area unreachable by a 1.2 mm disc: star 0, paisley 0.06 mm² (0.8 mm long, at the tail tip; was 0.34 mm²), cloud 0.
+  - area unreachable by a 1.2 mm disc: star 0.66 mm² in total over its five tips (each tip is now R 0.5, i.e. 1.0 mm across, which is by design: a 0.4 mm nozzle prints it as a rounded point; was 3.33 mm² of knife-edge), paisley 0.06 mm² (0.8 mm long, at the tail tip; was 0.34 mm²), cloud 0.
 - **0.94 mm bore-to-bore web at the faces:** left as is. It is only within the 0.3 mm chamfer at the top and bottom faces (inside the first and last layer), and the v3/v4 formers, which David has printed, have the same 5 mm bore spacing and chamfer.
 
 ## Review follow-up (PR 2)
@@ -100,3 +100,11 @@ All bore–outline walls ≥ 2.29 mm ✓. Same face-level bore–bore web 0.944 
   - accepts non-ASCII file names.
 
   The generated STLs are unchanged byte for byte.
+
+## Second review follow-up (PR 3)
+
+- Absolute lengths in attributes are converted to user units at 96 px/in, then the document scale is applied. `20px` and `20` now match under any viewBox.
+- The raw largest outline is chosen and scaled before any simplification. A 0.01 mm circle with `--size 20` now works.
+- An outline that collapses later (too small without `--size`) is now reported as a clear error.
+- Tip rounding now checks overlap by actual trimmed length along the outline, so neighbouring corners can all round. A 20 mm square rounds all 4 corners and a triangle all 3.
+- The examples STL was regenerated. Its volume per former is identical (1752.107 / 1526.731 / 989.349 mm³), with only last-digit vertex differences. On re-check it is watertight, with 0 crossings and 0 coplanar overlaps. The other three STLs are unchanged byte for byte.
