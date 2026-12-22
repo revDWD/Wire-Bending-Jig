@@ -94,10 +94,12 @@ PLA, 0.2 mm layers, no supports, printed in the orientation the file is saved in
 | File | Part | Size (mm) |
 |---|---|---|
 | `6_patterns/wave_press_25mm_fixed_bar.stl` | Wave press, fixed bar (three 25 mm scallops) | 83 × 16.1 × 6 |
-| `6_patterns/wave_press_25mm_sliding_bar.stl` | Wave press, sliding bar (print with the fixed bar) | 83 × 24 × 6 |
+| `6_patterns/wave_press_25mm_sliding_bar.stl` | Wave press, sliding bar (print with the fixed bar) | 83 × 26 × 6 |
 | `6_patterns/nested_arc_former_R12_R9_R6.stl` | Nested arc former R12 / R9 / R6 | 24 × 20.5 × 7.5 |
 | `6_patterns/scroll_former_left.stl` | Scroll former, left | 15.5 × 13.1 × 6 |
 | `6_patterns/scroll_former_right.stl` | Scroll former, right | 15.5 × 13.1 × 6 |
+
+Wave press mounting: on the hex plate, fixed-bar pins 6 holes apart in one row and sliding-bar pins in the same columns 6 rows behind; on the square base, pins 4 rows apart in each outer column. Details in `v6/README_v6.md`.
 
 ## Left out
 
