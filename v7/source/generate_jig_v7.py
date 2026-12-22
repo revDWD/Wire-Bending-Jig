@@ -114,7 +114,10 @@ def main():
         ok = c['open_edges'] == 0 and c['dup_directed_edges'] == 0 and c['volume'] > 0
         rows.append((fn, desc, size, float(c['volume']), ok))
         print(f"{'OK ' if ok else 'BAD'} {fn:55s} {size:>18s} {c['volume']:9.0f} mm3", flush=True)
-    print(len(rows), 'parts,', sum(not r[4] for r in rows), 'failed checks')
+    failed = sum(not r[4] for r in rows)
+    print(len(rows), 'parts,', failed, 'failed checks')
+    if failed:
+        raise SystemExit(1)
     return rows
 
 

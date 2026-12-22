@@ -108,7 +108,12 @@ Wave press mounting: on the hex plate, fixed-bar pins 6 holes apart in one row a
 
 ## Checks
 
-Every file was checked: closed and manifold (each edge used once in each direction, no open edges), consistent outward normals, positive volume. All parts except the three bases were also checked for self-intersections (exact test, none found); the bases are unchanged from v4/v5, where they passed the same test. No geometry changed from the version that introduced each part.
+The generator checks every file as it writes it (closed, no duplicate edges, positive volume) and stops with an error if any part fails. The fuller checks were run separately with the v5 validation scripts:
+
+- `v5/validation/scripts/mesh.py`: every file manifold (each edge used once in each direction), consistent outward normals, positive volume per shell. All 51 pass.
+- `v5/validation/scripts/selfx.py`: exact self-intersection test. All parts except the three bases pass with no crossings or overlaps. The bases are unchanged from v4/v5, where they passed the same test.
+
+No geometry changed from the version that introduced each part.
 
 ## Source
 
