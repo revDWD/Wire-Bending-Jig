@@ -33,10 +33,10 @@ def wire_along(pts, z0, h=1.0, t=0.25):
     Rr = [P[i] - nrm[i] * t / 2 for i in range(len(P))]
     z1 = z0 + h
     for i in range(len(P) - 1):
-        for (p, q) in ((L[i], L[i + 1]), (Rr[i + 1], Rr[i])):
-            m.quad((*p, z0), (*q, z0), (*q, z1), (*p, z1))
-        m.quad((*L[i], z1), (*L[i + 1], z1), (*Rr[i + 1], z1), (*Rr[i], z1))
-        m.quad((*Rr[i], z0), (*Rr[i + 1], z0), (*L[i + 1], z0), (*L[i], z0))
+        for (p, q) in ((L[i], L[i + 1]), (Rr[i + 1], Rr[i])):       # sides, facing out
+            m.quad((*p, z1), (*q, z1), (*q, z0), (*p, z0))
+        m.quad((*Rr[i], z1), (*Rr[i + 1], z1), (*L[i + 1], z1), (*L[i], z1))   # top, facing up
+        m.quad((*L[i], z0), (*L[i + 1], z0), (*Rr[i + 1], z0), (*Rr[i], z0))   # bottom, facing down
     return m
 
 
@@ -48,15 +48,15 @@ def main(out):
     hexm, hp = V5.make_hex_plate()
     objs = [R.obj(hexm, BASE_C, 0.08)]
     pins = []
-    # press: fixed bar pins 30 apart on one row; sliding bar pins 4 rows (17.3 mm) further back
+    # press: fixed bar pins 30 apart on one row; sliding bar pins 6 rows (26 mm) further back, same columns
     mf, ms, _, _, _ = V6.press_pair()
     a = nearest(hp, 37.5, 10.0)
     b = (a[0] + 30, a[1])
     cx, cy = a[0] + 15, a[1]
     by = cy - (-V6.DEPTH - V6.FIXED_DEPTH / 2)          # crest line y on the plate
     objs.append(R.obj(mf, ACC_C, 0.1, (cx, by, T)))
-    s0 = nearest(hp, a[0], a[1] + 17.32)
-    open_by = 4.0                                      # shown slightly open
+    s0 = nearest(hp, a[0], a[1] + 6 * 4.33)
+    open_by = 3.0                                      # shown slightly open (travel about 11 mm)
     objs.append(R.obj(ms, ACC2, 0.1, (cx, by + open_by, T)))
     pins += [a, b, s0, (s0[0] + 30, s0[1])]
     # a pressed scallop strip lying in front of the press

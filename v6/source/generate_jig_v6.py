@@ -41,8 +41,10 @@ LEAD = 4.0             # flat lead-in at each end
 GAP = WIRE_T + 0.10    # between the two die faces
 PIN_SPAN = 30.0        # fixed-bar pins: 6 holes on the hex plate, 4 rows on the square base
 FIXED_DEPTH = 10.0     # fixed bar body below the cusps
-SLOT_Y = (3.5, 14.0)   # pin centre range in the sliding bar's slots (from the crest line)
-SLIDE_TOP = 18.0       # sliding bar body above the crest line
+SLOT_Y = (3.0, 15.0)   # pin centre range in the sliding bar's slots (from the crest line):
+                       # closed, the pins sit near the top end (hex plate 6 rows back: 14.7;
+                       # square base 25 mm across: 13.75), leaving 10-11 mm to open for loading
+SLIDE_TOP = 20.0       # sliding bar body above the crest line
 
 # 2. nested arc former
 ARC_R = (12.0, 9.0, 6.0)      # bottom to top
