@@ -59,13 +59,13 @@ PLA, 0.2 mm layers, no supports, printed in the orientation the file is saved in
 
 | File | Part | Size (mm) |
 |---|---|---|
-| `4_formers/oval_9x14.stl` | oval 9x14 | 14 × 9 × 6 |
-| `4_formers/oval_12x18.stl` | oval 12x18 | 18 × 12 × 6 |
-| `4_formers/oval_15x22.stl` | oval 15x22 | 22 × 15 × 6 |
-| `4_formers/leaf_10x18.stl` | leaf 10x18 | 18 × 10 × 6 |
-| `4_formers/leaf_14x24.stl` | leaf 14x24 | 24 × 14 × 6 |
-| `4_formers/teardrop_6x18.stl` | teardro. 6x18 | 18 × 12 × 6 |
-| `4_formers/teardrop_6p5x22.stl` | teardro. 6.5x22 | 22 × 13 × 6 |
+| `4_formers/oval_9x14.stl` | oval 9 x 14 | 14 × 9 × 6 |
+| `4_formers/oval_12x18.stl` | oval 12 x 18 | 18 × 12 × 6 |
+| `4_formers/oval_15x22.stl` | oval 15 x 22 | 22 × 15 × 6 |
+| `4_formers/leaf_10x18.stl` | leaf 10 x 18 | 18 × 10 × 6 |
+| `4_formers/leaf_14x24.stl` | leaf 14 x 24 | 24 × 14 × 6 |
+| `4_formers/teardrop_6x18.stl` | teardrop 6 x 18 | 18 × 12 × 6 |
+| `4_formers/teardrop_6p5x22.stl` | teardrop 6.5 x 22 | 22 × 13 × 6 |
 | `4_formers/heart_14x13.stl` | heart 14 x 13 | 14 × 13 × 6 |
 | `4_formers/heart_20x18.stl` | heart 20 x 18 | 20 × 18 × 6 |
 | `4_formers/rounded_square_12.stl` | rounded square 12 | 12 × 12 × 6 |

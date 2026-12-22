@@ -45,7 +45,8 @@ def v1_formers():
         for shape, s in G.FORMERS:
             cells, _ = G.former_cells(shape, s)
             w, l = s
-            out.append((f'{shape}_{w:g}x{l:g}'.replace('.', 'p'), G.build_plate(cells, V3.FORMER_H)))
+            out.append((f'{shape}_{w:g}x{l:g}'.replace('.', 'p'), f'{shape} {w:g} x {l:g}',
+                        G.build_plate(cells, V3.FORMER_H)))
         return out
     finally:
         G.P['sleeve_bore'] = old[0]
@@ -80,8 +81,8 @@ def parts():
         P.append(('3_circles', f'mandrel_{min(ods)}-{max(ods)}mm_{kind}', V4.mandrel(ods, step),
                   f'Stepped mandrel {", ".join(str(o) for o in ods[::-1])} mm'))
     # 4. formers
-    for name, m in v1_formers():
-        P.append(('4_formers', name, m, name.replace('_', ' ').replace('p', '.')))
+    for stem, desc, m in v1_formers():
+        P.append(('4_formers', stem, m, desc))
     for name, cells in V4.new_formers():
         P.append(('4_formers', slug(name), G.build_plate(cells, V4.FORMER_H), name))
     # 5. angles
